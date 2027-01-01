@@ -1,0 +1,8 @@
+{
+  "job_id": {"source": "list", "path": "Id", "fallback": "JobAdId"},
+  "company": {"source": "target", "path": "company"},
+  "title": {"source": "list", "path": "JobAdName"},
+  "locations": {"source": "list", "path": "LocNames"},
+  "duty": {"source": "list", "path": "Duty"},
+  "require": {"source": "list", "path": "Require"}
+}

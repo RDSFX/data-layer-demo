@@ -1,0 +1,27 @@
+{
+  "source_id": "mindray_jobs",
+  "target_version": 1,
+  "company": "迈瑞医疗",
+  "url": "https://career.mindray.com/social/jobs",
+  "domain": "recruitment",
+  "grain": "每个在招职位一条",
+  "key": ["source_id", "job_id"],
+  "scope": {"mode": "snapshot", "filter": "在招"},
+  "fields": {
+    "job_id": "string",
+    "company": "string",
+    "title": "string",
+    "locations": "string[]",
+    "duty": "string",
+    "require": "string"
+  },
+  "max_missing": {
+    "job_id": 0,
+    "company": 0,
+    "title": 0,
+    "locations": 0,
+    "duty": 0.05,
+    "require": 0.05
+  },
+  "coverage": {"basis": "declared_total", "max_gap": 0}
+}

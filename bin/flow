@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import sys
+from pathlib import Path
+
+runtime = Path(__file__).resolve().parents[1]
+default_package = runtime if (runtime / "target.json").is_file() else runtime / "packages/demo_jobs"
+sys.path.insert(0, str(runtime))
+from runner import aggregate, publish, replay, run
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--base-url")
+    action.add_argument("--mock", action="store_true", help="Use the repository's fixture server")
+    action.add_argument("--replay", type=Path, metavar="INPUT_RUN")
+    action.add_argument("--publish", action="store_true", help="Install the accepted package")
+    action.add_argument("--aggregate", metavar="DOMAIN")
+    parser.add_argument("--package", type=Path, default=default_package)
+    parser.add_argument("--catalog", type=Path, help="Path to catalog.json")
+    parser.add_argument("--output", type=Path,
+                        help="Run directory (runs beside catalog.json) or summary destination")
+    args = parser.parse_args()
+    if args.replay and args.catalog:
+        parser.error("--replay cannot be combined with --catalog")
+    package = args.package
+    catalog = args.catalog or Path("catalog.json")
+    if args.aggregate:
+        summary = aggregate(args.aggregate, catalog, args.output or catalog.parent)
+        print(json.dumps(summary, ensure_ascii=False))
+        return 0
+    if args.publish:
+        entry = publish(package, catalog)
+        print(json.dumps(entry, ensure_ascii=False))
+        return 0
+    output = args.output or catalog.parent / "runs"
+    if args.replay:
+        result = replay(package, args.replay, output)
+    elif args.mock:
+        root = next(p.parent for p in package.resolve().parents if p.name == "packages")
+        testkit = root / "plain-data-layer/src/plain_data_layer/testkit"
+        sys.path.insert(0, str(testkit))
+        from mock_server import FixtureMockServer
+
+        with FixtureMockServer() as server:
+            result = run(package, {"base_url": server.base_url, "catalog": args.catalog}, output)
+    else:
+        result = run(package, {"base_url": args.base_url, "catalog": args.catalog}, output)
+    print(json.dumps(result, ensure_ascii=False))
+    return result["exit_code"]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

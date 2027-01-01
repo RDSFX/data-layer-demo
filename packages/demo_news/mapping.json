@@ -1,0 +1,10 @@
+{
+  "news_id": {"source": "list", "path": "id"},
+  "title": {"source": "list", "path": "title"},
+  "media_source": {"source": "target", "path": "media_source"},
+  "channel": {"source": "scope", "path": "channel"},
+  "published_at": {"source": "list", "path": "published_at", "fallback": "publish_date"},
+  "publish_date": {"source": "list", "path": "published_at", "fallback": "publish_date"},
+  "summary": {"source": "list", "path": "summary"},
+  "url": {"source": "list", "path": "url"}
+}

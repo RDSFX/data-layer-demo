@@ -1,0 +1,17 @@
+{
+  "flow_version": "v1",
+  "adapter": "beisen",
+  "list_endpoint": "/api/Jobad/GetJobAdPageList",
+  "page_size": 50,
+  "request_delay_sec": 0.2,
+  "channels": {"all": {"Category": []}},
+  "payload_template": {
+    "KeyWords": "",
+    "SpecialType": 0,
+    "PortalId": "",
+    "DisplayFields": ["Category", "Kind", "LocId", "PostDate", "WorkWeChatQrCode"]
+  },
+  "details_required": false,
+  "timeout_seconds": 20,
+  "timeout_retries": 1
+}

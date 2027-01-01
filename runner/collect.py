@@ -2,9 +2,10 @@ import json
 import re
 from datetime import datetime, timezone
 from http.client import HTTPException
+from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 def now():
@@ -13,14 +14,20 @@ def now():
 
 def fetch(task, base_url, plan, folder, attempts):
     """One task can make several requests. Only timeouts are retried."""
+    request = base_url + task["path"]
+    if "body" in task:
+        request = Request(request, data=json.dumps(task["body"], ensure_ascii=False).encode("utf-8"),
+                          headers={"Content-Type": "application/json", "Accept": "application/json"})
     for number in range(1, plan["timeout_retries"] + 2):
+        if attempts and plan.get("request_delay_sec"):
+            sleep(plan["request_delay_sec"])
         task["attempts"] = number
         attempt = {"task_id": task["task_id"], "attempt_no": number,
                    "started_at": now(), "http_status": None, "raw_path": None}
         attempts.append(attempt)
         try:
             try:
-                response = urlopen(base_url + task["path"], timeout=plan["timeout_seconds"])
+                response = urlopen(request, timeout=plan["timeout_seconds"])
             except HTTPError as error:
                 response = error
             with response:
@@ -46,10 +53,17 @@ def fetch(task, base_url, plan, folder, attempts):
     return None
 
 
-def record(task, attempt, payload, row=None):
+def script_body(body, script_id):
+    script_id = re.escape(script_id)
+    match = re.search(rf"""<script\b[^>]*\bid=["']{script_id}["'][^>]*>(.*?)</script>""",
+                      body, re.DOTALL)
+    return match.group(1) if match else None
+
+
+def record(task, attempt, payload, row=None, key="job_id"):
     position = f"row{row}" if row else f"attempt{attempt['attempt_no']}"
     return {
-        "kind": task["kind"], "task_id": task["task_id"], "job_id": payload.get("id"),
+        "kind": task["kind"], "task_id": task["task_id"], key: payload.get("id"),
         "raw_ref": f"{task['task_id']}:{position}", "raw_path": attempt["raw_path"],
         "attempt_no": attempt["attempt_no"], "collected_at": now(), "payload": payload,
     }
@@ -70,13 +84,10 @@ def collect(plan, base_url, folder):
         if body is None:
             break
         if page == 1:
-            script_id = re.escape(plan["script_id"])
-            match = re.search(rf"""<script\b[^>]*\bid=["']{script_id}["'][^>]*>(.*?)</script>""",
-                              body, re.DOTALL)
-            if not match:
+            body = script_body(body, plan["script_id"])
+            if body is None:
                 task["error"] = "missing list script"
                 break
-            body = match.group(1)
         try:
             data = json.loads(body)
         except json.JSONDecodeError:

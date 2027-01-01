@@ -1,21 +1,25 @@
+from .news import publication
+
+
 def missing(value):
     return value is None or value == [] or (isinstance(value, str) and not value.strip())
 
 
 def clean(records, target, mapping):
+    key = target["key"][-1]
     listings, details = {}, {}
     for record in records:
-        job_id = record["job_id"]
-        if not isinstance(job_id, str) or not job_id.strip():
+        item_id = record[key]
+        if not isinstance(item_id, str) or not item_id.strip():
             continue
         if record["kind"] == "list":
-            listings.setdefault(job_id, []).append(record)
+            listings.setdefault(item_id, []).append(record)
         else:
-            details[job_id] = record
+            details[item_id] = record
 
     rows = []
-    for job_id, entries in listings.items():
-        detail = details.get(job_id)
+    for item_id, entries in listings.items():
+        detail = details.get(item_id)
         sources = {"list": entries[0], "detail": detail}
         refs = [entry["raw_ref"] for entry in entries]
         if detail:
@@ -24,8 +28,12 @@ def clean(records, target, mapping):
                "collected_at": entries[0]["collected_at"], "raw_refs": refs, "field_sources": {}}
         for field, field_type in target["fields"].items():
             rule = mapping[field]
-            origin = sources[rule["source"]]
             info = row["field_sources"][field] = dict(rule)
+            if rule["source"] in ("target", "scope"):
+                config = target if rule["source"] == "target" else target["scope"]
+                row[field] = config.get(rule["path"])
+                continue
+            origin = sources[rule["source"]]
             row[field] = None
             if origin is None:
                 info["reason"] = "detail_missing"
@@ -34,12 +42,22 @@ def clean(records, target, mapping):
                 info[name] = origin[name]
             path = rule["path"]
             payload = origin["payload"]
+            if "fallback" in rule and missing(payload.get(path)):
+                path = info["path"] = rule["fallback"]
             if path not in payload:
                 info["reason"] = "path_unmatched"
             elif missing(payload[path]):
                 info["reason"] = "source_empty"
             else:
                 value = payload[path]
+                if field == key and type(value) is int:
+                    value = str(value)
+                if field in ("published_at", "publish_date"):
+                    try:
+                        value = publication(value, target["timezone"], field)
+                    except (ValueError, TypeError):
+                        info["reason"] = "conversion_failed"
+                        continue
                 if field_type == "string[]" and isinstance(value, str):
                     value = [value]
                 row[field] = value

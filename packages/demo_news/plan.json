@@ -1,0 +1,9 @@
+{
+  "flow_version": "v1",
+  "mode": "api",
+  "start": "/latest",
+  "next_page": "/api/news?cursor={cursor}",
+  "details_required": false,
+  "timeout_seconds": 5,
+  "timeout_retries": 0
+}

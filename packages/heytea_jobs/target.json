@@ -1,0 +1,27 @@
+{
+  "source_id": "heytea_jobs",
+  "target_version": 1,
+  "company": "喜茶",
+  "url": "https://heytea.zhiye.com/jobs?1=%5B%7B%22id%22%3A%223%22%2C%22label%22%3A%22%E8%81%8C%E8%83%BD%E6%8B%9B%E8%81%98%22%7D%5D",
+  "domain": "recruitment",
+  "grain": "每个在招职位一条",
+  "key": ["source_id", "job_id"],
+  "scope": {"mode": "snapshot", "filter": "在招"},
+  "fields": {
+    "job_id": "string",
+    "company": "string",
+    "title": "string",
+    "locations": "string[]",
+    "duty": "string",
+    "require": "string"
+  },
+  "max_missing": {
+    "job_id": 0,
+    "company": 0,
+    "title": 0,
+    "locations": 0,
+    "duty": 0.05,
+    "require": 0.05
+  },
+  "coverage": {"basis": "declared_total", "max_gap": 0}
+}

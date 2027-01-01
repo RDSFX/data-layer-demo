@@ -1,0 +1,17 @@
+{
+  "flow_version": "v1",
+  "adapter": "beisen",
+  "list_endpoint": "/api/Jobad/GetJobAdPageList",
+  "page_size": 20,
+  "request_delay_sec": 0.2,
+  "channels": {"functional": {"ClassificationOne": ["3"]}},
+  "payload_template": {
+    "KeyWords": "",
+    "SpecialType": 0,
+    "PortalId": "",
+    "DisplayFields": ["Kind", "LocId", "Org", "HeadCount", "Category", "PostDate"]
+  },
+  "details_required": false,
+  "timeout_seconds": 20,
+  "timeout_retries": 1
+}
