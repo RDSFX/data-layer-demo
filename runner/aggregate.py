@@ -32,7 +32,8 @@ def aggregate(domain, catalog, output):
                     records.append({k: v for k, v in row.items() if k not in ("raw_refs", "field_sources")})
                 else:
                     companies[row.get("company") or "未知"] += 1
-                    locations = {s.rsplit("·", 1)[-1].strip() for s in row.get("locations") or []}
+                    locations = {part.rsplit("·", 1)[-1].strip()
+                                 for label in row.get("locations") or [] for part in label.split("/")}
                     cities.update(locations - {""})
         sources.append({"source_id": source_id, "run_id": run_id,
                         "collected_at": collected_at, "record_count": count})

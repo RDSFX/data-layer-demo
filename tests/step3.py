@@ -55,7 +55,7 @@ class Beisen(BaseHTTPRequestHandler):
         for i in ids[page * size:(page + 1) * size]:
             cities = ["上海"] if tea else ["北京"]
             if tea and i == 1:
-                cities = ["上海", "上海", "广东省·深圳", "深圳"]
+                cities = ["上海", "上海", "广东省·深圳市/广州市", "深圳市"]
             rows.append({"Id" if i % 2 else "JobAdId": i, "JobAdName": f"职位{i}",
                          "LocNames": cities, "Duty": "分析数据", "Require": "熟悉 SQL"})
         payload = {"Code": 200, "Data": rows, "Count" if tea else "Total": len(ids)}
@@ -177,14 +177,14 @@ def main(server):
     collect(server, HEY, 100, {"functional": (35, 3410, 3409)}, 3409)
 
     aggregate(server, {HEY: (hey, 21), MED: (med, 51)}, {"喜茶": 21, "迈瑞医疗": 51},
-              {"上海": 21, "深圳": 1, "北京": 51}, [])
+              {"上海": 21, "深圳市": 1, "广州市": 1, "北京": 51}, [])
     for name in ("summary.json", "catalog.json"):
         shutil.copyfile(WORK / name, WORK / "before" / name)
     catalog = read(CATALOG)
     catalog[MED]["enabled"] = False
     catalog["pending_jobs"] = dict(catalog[HEY], active_run_id=None)
     write(CATALOG, catalog)
-    aggregate(server, {HEY: (hey, 21)}, {"喜茶": 21}, {"上海": 21, "深圳": 1}, ["pending_jobs"])
+    aggregate(server, {HEY: (hey, 21)}, {"喜茶": 21}, {"上海": 21, "深圳市": 1, "广州市": 1}, ["pending_jobs"])
 
 
 if __name__ == "__main__":
