@@ -52,9 +52,11 @@ def clean(records, target, mapping):
                 value = payload[path]
                 if field == key and type(value) is int:
                     value = str(value)
+                if "prefix" in rule:
+                    value = rule["prefix"] + str(value)
                 if field in ("published_at", "publish_date"):
                     try:
-                        value = publication(value, target["timezone"], field)
+                        value = publication(value, target["timezone"], field, rule.get("localize", False))
                     except (ValueError, TypeError):
                         info["reason"] = "conversion_failed"
                         continue

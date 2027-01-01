@@ -18,6 +18,8 @@ def fetch(task, base_url, plan, folder, attempts):
     if "body" in task:
         request = Request(request, data=json.dumps(task["body"], ensure_ascii=False).encode("utf-8"),
                           headers={"Content-Type": "application/json", "Accept": "application/json"})
+    elif plan.get("headers"):
+        request = Request(request, headers=plan["headers"])
     for number in range(1, plan["timeout_retries"] + 2):
         if attempts and plan.get("request_delay_sec"):
             sleep(plan["request_delay_sec"])

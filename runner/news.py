@@ -11,8 +11,12 @@ def collect_window(plan, base_url, folder, pages):
     tasks, attempts, records = [], [], []
     path = plan["start"]
     ssr = plan["mode"] == "ssr"
+    panews = plan.get("adapter") == "panews"
     plan = dict(plan, timeout_retries=0)
     for page in range(1, pages + 1):
+        if panews:
+            size = plan["page_size"]
+            path = plan["start"].format(take=size, skip=(page - 1) * size)
         task = {"task_id": f"L{page}", "kind": "list", "page": page, "path": path,
                 "parents": [f"L{page - 1}"] if page > 1 else [], "status": "failed"}
         tasks.append(task)
@@ -27,6 +31,14 @@ def collect_window(plan, base_url, folder, pages):
         except json.JSONDecodeError:
             task["error"] = "invalid list JSON"
             break
+        if panews:
+            if isinstance(data, dict):
+                if (data.get("success") is False or data.get("error")
+                        or any(str(data.get(k)) in {"401", "403", "429", "503"} for k in ("status", "code"))):
+                    task["error"] = "PANews rejected list request"
+                    break
+                data = data.get("data")
+            data = {"items": data}
         if (not isinstance(data, dict) or not isinstance(data.get("items"), list)
                 or not all(isinstance(item, dict) for item in data["items"])):
             task["error"] = "invalid list response"
@@ -37,7 +49,7 @@ def collect_window(plan, base_url, folder, pages):
             if type(entry["news_id"]) is int:
                 entry["news_id"] = str(entry["news_id"])
             records.append(entry)
-        if page < pages:
+        if page < pages and not panews:
             template = plan["next_page"]
             if "{cursor}" in template:
                 cursor = data.get("next")
@@ -52,7 +64,7 @@ def collect_window(plan, base_url, folder, pages):
     return tasks, attempts, records, facts
 
 
-def publication(value, zone, field):
+def publication(value, zone, field, localize=False):
     try:
         return date.fromisoformat(value).isoformat()
     except ValueError:
@@ -62,7 +74,7 @@ def publication(value, zone, field):
         stamp = stamp.replace(tzinfo=local)
     if field == "publish_date":
         return stamp.astimezone(local).date().isoformat()
-    return stamp.isoformat()
+    return (stamp.astimezone(local) if localize else stamp).isoformat()
 
 
 def publication_order(row):

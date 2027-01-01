@@ -1,0 +1,18 @@
+{
+  "flow_version": "v1",
+  "mode": "api",
+  "adapter": "panews",
+  "start": "/articles?type=NEWS&isShowInList=true&take={take}&skip={skip}",
+  "page_size": 100,
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+    "pa-accept-language": "zh",
+    "Referer": "https://www.panewslab.com/"
+  },
+  "request_delay_sec": 0.8,
+  "details_required": false,
+  "timeout_seconds": 20,
+  "timeout_retries": 0
+}

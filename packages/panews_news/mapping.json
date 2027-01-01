@@ -1,0 +1,10 @@
+{
+  "news_id": {"source": "list", "path": "id"},
+  "title": {"source": "list", "path": "title"},
+  "media_source": {"source": "target", "path": "media_source"},
+  "channel": {"source": "scope", "path": "channel"},
+  "published_at": {"source": "list", "path": "publishedAt", "fallback": "createdAt", "localize": true},
+  "publish_date": {"source": "list", "path": "publishedAt", "fallback": "createdAt"},
+  "summary": {"source": "list", "path": "desc", "fallback": "pushDesc"},
+  "url": {"source": "list", "path": "id", "prefix": "https://www.panewslab.com/zh/articles/"}
+}
