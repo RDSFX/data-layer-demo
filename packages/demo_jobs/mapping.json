@@ -1,0 +1,6 @@
+{
+  "job_id": {"source": "list", "path": "id"},
+  "title": {"source": "list", "path": "name"},
+  "locations": {"source": "list", "path": "city"},
+  "require": {"source": "detail", "path": "requirement"}
+}

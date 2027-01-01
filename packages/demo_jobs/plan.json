@@ -1,0 +1,10 @@
+{
+  "flow_version": "v1",
+  "start": "/open",
+  "script_id": "jobs",
+  "next_page": "/api/list?cursor={cursor}",
+  "detail": "/api/detail/{id}",
+  "details_required": true,
+  "timeout_seconds": 5,
+  "timeout_retries": 1
+}
