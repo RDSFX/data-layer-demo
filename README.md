@@ -30,4 +30,4 @@ python3 -B -X utf8 work/packages/heytea_jobs/v1/bin/flow --base-url https://heyt
 python3 -B -X utf8 bin/flow --aggregate recruitment --catalog work/catalog.json
 ```
 
-[配置说明](docs/配置说明.md) · [使用说明](docs/使用说明.md) · [事件树](docs/事件树.md)
+[配置说明](docs/配置说明.md) · [使用说明](docs/使用说明.md) · [事件树](docs/事件树.md) · [工作流](docs/工作流.md)
